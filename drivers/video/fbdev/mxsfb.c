@@ -1228,11 +1228,37 @@ static int mxsfb_init_fbinfo(struct mxsfb_info *host)
 		sprintf(fb_info->fix.id, "mxs-lcdif");
 	else
 		sprintf(fb_info->fix.id, "mxs-lcdif%d", host->id);
-
+	
 	if (!list_empty(&fb_info->modelist)) {
+		char* option = NULL;
 		/* first video mode in the modelist as default video mode  */
 		modelist = list_first_entry(&fb_info->modelist,
 				struct fb_modelist, list);
+		if (fb_get_options("panel", &option)==0){
+			if(option != NULL){
+				struct fb_modelist *modelistentry = NULL;
+
+				list_for_each_entry( modelistentry ,&fb_info->modelist, list ){
+					if( modelistentry != NULL){
+						dev_info(fb_info->device, "mode list xres = %d yres = %d \n",modelistentry->mode.xres,modelistentry->mode.yres);
+						if( strcmp(option ,"TFT70AB") == 0 ){
+							if(modelistentry->mode.xres == 800 && modelistentry->mode.yres == 480 ){
+								modelist = modelistentry;
+								dev_info(fb_info->device, "Select imx fb panel type %s\n",option);
+								break;
+							}
+						}
+						else if( strcmp(option ,"TFT43AB") == 0){
+                                                        if(modelistentry->mode.xres == 480 && modelistentry->mode.yres == 272 ){
+                                                                modelist = modelistentry;
+                                                                dev_info(fb_info->device, "Select imx fb panel type %s\n",option);
+                                                                break;
+                                                        }
+						}
+					}
+				}
+			}
+		}
 		fb_videomode_to_var(var, &modelist->mode);
 	}
 	/* save the sync value getting from dtb */
