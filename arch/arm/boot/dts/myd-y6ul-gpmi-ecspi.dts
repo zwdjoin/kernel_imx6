@@ -105,7 +105,7 @@
 	status = "okay";
 	
 	spidev@0x00 {
-			compatible = "spidev"; 
+			compatible = "xf,spidev"; 
 			spi-max-frequency = <20000000>; 
 			reg = <0>; 
 	};
